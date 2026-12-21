@@ -22,12 +22,14 @@ module IletiMerkezi
     end
 
     def to_h
-      hash = Ox.load(
-        body.force_encoding('utf-8'),
-        mode: :hash
-      )
+      text = body.to_s.dup.force_encoding('utf-8')
+      hash = if text.lstrip.start_with?('{')
+               JSON.parse(text, symbolize_names: true)
+             else
+               Ox.load(text, mode: :hash)
+             end
       hash.fetch(:response, hash)
-    rescue Ox::ParseError
+    rescue Ox::ParseError, JSON::ParserError
       {}
     end
 

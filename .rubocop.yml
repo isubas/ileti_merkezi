@@ -2,7 +2,10 @@ AllCops:
   Exclude:
     - 'iletimerkezisms.gemspec'
     - 'test/**/**'
+    - 'vendor/**/*'
   NewCops: enable
+  SuggestExtensions: false
+  TargetRubyVersion: 2.4
 
 Style/Documentation:
   Exclude:
@@ -10,5 +13,9 @@ Style/Documentation:
     - 'test/**/*'
     - 'lib/iletimerkezisms.rb'
 
-Metrics/LineLength:
+Layout/LineLength:
   Max: 100
+
+# public api names are kept for backward compatibility
+Naming/PredicateMethod:
+  Enabled: false

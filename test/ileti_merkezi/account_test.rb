@@ -11,11 +11,4 @@ class AccountTest < Minitest::Test
       assert_match(/<userInfo>/, response.body)
     end
   end
-
-  def test_senders
-    VCR.use_cassette('account_senders') do
-      response = IletiMerkezi::Account.senders
-      assert_match(/<headerInfo>/, response.body)
-    end
-  end
 end

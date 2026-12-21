@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'json'
 require 'net/http'
 require 'ox'
 
@@ -13,13 +14,15 @@ files = %w[
   status
 ]
 
-files.each { |path| require_relative "./ileti_merkezi/#{path}" }
+files.each { |path| require_relative "ileti_merkezi/#{path}" }
 
 # IletiMerkezi
 module IletiMerkezi
   class << self
     # :reek:Attribute
     attr_writer :configuration
+
+    include Api
   end
 
   module_function
@@ -65,7 +68,8 @@ module IletiMerkezi
     Status.find(code_id)
   end
 
-  # Get account information
+  # Get account information (legacy endpoint, needs username/password,
+  # ignores configuration.endpoint)
   #
   # @return [Hash]
   # {
@@ -117,6 +121,7 @@ module IletiMerkezi
   # args1 = {
   #   send_datetime: '15/01/2017 12:00' # Opsiyonel
   #   sender: 'TEST' # Opsiyonel
+  #   iys: :individual # Opsiyonel (:individual veya :merchant), ticari iletiler icin IYS sorgusu
   #   phones: ['0555 555 00 01', '0555 555 00 02']
   #   text: 'Test Message'
   # }
@@ -143,16 +148,6 @@ module IletiMerkezi
   # @api public
   def send(args)
     Sms.new(args).send
-  end
-
-  # Get senders
-  #
-  # @return [Hash]
-  #
-  # @api public
-  def senders
-    response = Account.senders
-    response.to_h.fetch(:smsHeaderInfo, {})
   end
 
   # Get Service Status

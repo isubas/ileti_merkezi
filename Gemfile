@@ -9,11 +9,13 @@ gemspec
 group :development, :test do
   gem 'dotenv'
   gem 'pry'
-  gem 'rubocop'
+  gem 'rake'
+  # only the lint job needs it; its prism dependency breaks resolution on old rubies
+  gem 'rubocop', require: false if RUBY_VERSION >= '3.1'
 end
 
 group :test do
-  gem 'codacy-coverage', '>= 2.1.0', require: false
+  gem 'minitest'
   gem 'minitest-focus'
   gem 'minitest-reporters'
   gem 'simplecov', '>= 0.16.1', require: false

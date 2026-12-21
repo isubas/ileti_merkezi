@@ -3,7 +3,6 @@
 module IletiMerkezi
   # Report
   class Report
-    include XmlBuilder
     PATH = '/get-report'
 
     attr_reader :order_id, :page, :row_count
@@ -15,15 +14,10 @@ module IletiMerkezi
     end
 
     def query
-      request = Request.new(
+      Request.new(
         path: PATH,
-        payload: hash_to_xml(
-          id: order_id,
-          page: page,
-          row_count: row_count
-        )
-      )
-      request.call
+        payload: { order: { id: order_id, page: page, rowCount: row_count } }
+      ).call
     end
   end
 end

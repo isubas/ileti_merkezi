@@ -2,7 +2,7 @@
 http_interactions:
 - request:
     method: post
-    uri: http://dev.iletimerkezi.com/index.php?function=api&obj1=getUserInfo&special_password=_Arg_ns_mmm&special_username=Ns_eemsm
+    uri: https://dev.iletimerkezi.com/index.php?function=api&obj1=getUserInfo&special_password=_Arg_ns_mmm&special_username=Ns_eemsm
     body:
       encoding: UTF-8
       string: "<userInfo><userName>USERNAME</userName><userPassword>PASSWORD</userPassword></userInfo>"

@@ -2,7 +2,7 @@
 http_interactions:
 - request:
     method: post
-    uri: http://api.iletimerkezi.com/v1/get-report
+    uri: https://api.iletimerkezi.com/v1/get-report
     body:
       encoding: UTF-8
       string: "<request><authentication><username>USERNAME</username><password>PASSWORD</password></authentication><order><id>1</id><page>1</page><row_count>1000</row_count></order></request>"
