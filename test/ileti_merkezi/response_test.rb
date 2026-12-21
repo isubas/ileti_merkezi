@@ -17,6 +17,12 @@ class ResponseTest < Minitest::Test
     assert_equal({ name: 'A & B Çı', email: nil, gsm: nil }, to_h(xml))
   end
 
+  def test_legacy_user_info_xml_cdata
+    xml = '<userInfo><bill_address><![CDATA[A & B <C>]]></bill_address></userInfo>'
+
+    assert_equal({ bill_address: 'A & B <C>' }, to_h(xml))
+  end
+
   def test_unknown_bodies_give_empty_hash
     assert_equal({}, to_h('<html><title>502</title></html>'))
     assert_equal({}, to_h('{broken'))

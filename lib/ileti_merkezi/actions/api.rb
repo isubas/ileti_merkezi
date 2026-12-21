@@ -90,7 +90,7 @@ module IletiMerkezi
     end
 
     def contact_edit(id, attributes)
-      request('/edit-contact', contact: { id: id }.merge(attributes))
+      request('/edit-contact', contact: attributes.merge(id: id))
     end
 
     def contact_delete(id)
