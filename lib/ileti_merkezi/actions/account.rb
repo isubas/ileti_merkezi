@@ -17,7 +17,7 @@ module IletiMerkezi
         body    = hash_to_xml(
           userInfo: { userName: config.username, userPassword: config.password }
         )
-        request     = Request.new(body: body)
+        request     = Request.new(body: body, format: :xml)
         request.uri = URI.parse("#{PATH}&obj1=getUserInfo")
         request.call
       end

@@ -9,7 +9,7 @@ class CancelTest < Minitest::Test
     VCR.use_cassette('cancel') do
       response = IletiMerkezi::Cancel.new(100)
                                      .confirm
-      assert_match(/<response>/, response.body)
+      assert response.to_h.key?(:status)
     end
   end
 end

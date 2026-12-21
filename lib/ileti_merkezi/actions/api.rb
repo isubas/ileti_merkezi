@@ -26,8 +26,8 @@ module IletiMerkezi
 
     # Order summaries between two dates (Y-m-d)
     def reports(start_date, end_date, page: 1)
-      request('/get-reports/json',
-              { filter: { start: start_date, end: end_date, page: page } }, :json)
+      request('/get-reports',
+              filter: { start: start_date, end: end_date, page: page })
     end
 
     # Incoming messages. filter: { start: 'Y-m-d H:i:s', end: 'Y-m-d H:i:s', gsm: '...' }
@@ -57,7 +57,7 @@ module IletiMerkezi
     end
 
     def group(id)
-      request('/get-group/json', { group: { id: id } }, :json)
+      request('/get-group', group: { id: id })
     end
 
     def group_add(name, parent: nil)
@@ -109,29 +109,29 @@ module IletiMerkezi
       items = list.map do |item|
         item.map { |key, value| [CONSENT_KEYS.fetch(key, key), Api.term(value)] }.to_h
       end
-      request('/consent/create/json', { consent: { brandCode: brand_code, list: items } }, :json)
+      request('/consent/create', consent: { brandCode: brand_code, list: items })
     end
 
     # Consent stored at iletimerkezi
     # type: :message, :email or :call - recipient_type: :individual or :merchant
     def consent(brand_code, recipient, type: :message, recipient_type: :individual)
-      request('/consent/show/json',
-              { consent: { brandCode: brand_code, type: Api.term(type), recipient: recipient,
-                           recipientType: Api.term(recipient_type) } }, :json)
+      request('/consent/show',
+              consent: { brandCode: brand_code, type: Api.term(type), recipient: recipient,
+                         recipientType: Api.term(recipient_type) })
     end
 
     # Live consent query on IYS, max 5000 recipients
     def consent_live(brand_code, recipients, type: :message, recipient_type: :individual)
-      request('/consent/live/check/json',
-              { consent: { brandCode: brand_code, type: Api.term(type),
-                           recipientType: Api.term(recipient_type),
-                           recipients: { recipient: Array(recipients) } } }, :json)
+      request('/consent/live/check',
+              consent: { brandCode: brand_code, type: Api.term(type),
+                         recipientType: Api.term(recipient_type),
+                         recipients: { recipient: Array(recipients) } })
     end
 
     private
 
-    def request(path, payload = {}, format = :xml)
-      Request.new(path: path, payload: payload, format: format).call
+    def request(path, payload = {})
+      Request.new(path: path, payload: payload).call
     end
   end
 end

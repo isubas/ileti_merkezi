@@ -103,7 +103,7 @@ IM_SENDER = 'SENDER'
   response = sms.send
 
   response.code # return 200
-  response.body # http raw body
+  response.body # http raw body (JSON)
   response.message # return status message
   response.error? # return true or false
   response.to_h
@@ -144,7 +144,7 @@ IM_SENDER = 'SENDER'
   response = sms.send
 
   response.code # return 200
-  response.body # http raw body
+  response.body # http raw body (JSON)
   response.message # return status message
   response.error? # return true or false
   response.to_h
@@ -172,7 +172,7 @@ IM_SENDER = 'SENDER'
   response = cancel.confirm
 
   response.code # return 200
-  response.body # http raw body
+  response.body # http raw body (JSON)
   response.message # return status message
   response.error? # return true or false
   response.to_h
@@ -193,7 +193,7 @@ IM_SENDER = 'SENDER'
   response = IletiMerkezi.balance
 
   response.code # return 200
-  response.body # http raw body
+  response.body # http raw body (JSON)
   response.message # return status message
   response.error? # return true or false
   response.to_h
@@ -226,7 +226,7 @@ IM_SENDER = 'SENDER'
   response = report.query
 
   response.code # return 200
-  response.body # http raw body
+  response.body # http raw body (JSON)
   response.message # return status message
   response.error? # return true or false
   response.to_h
@@ -273,6 +273,7 @@ IM_SENDER = 'SENDER'
 ### Diğer API İşlemleri
 
 Aşağıdaki metodların tamamı `IletiMerkezi::Response` döndürür (`response.to_h` ile hash'e çevrilir).
+Tüm istekler servislerin JSON adreslerine (`.../json`) POST ile gönderilir.
 Parametre detayları için: https://www.toplusmsapi.com
 
 ```ruby

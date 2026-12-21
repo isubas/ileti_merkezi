@@ -4,11 +4,14 @@
 
 ### Breaking
 
+- Tüm istekler artık servislerin JSON adreslerine (`.../json`) POST edilir (eski `info` servisi hariç).
+  `response.body` JSON döner; `response.to_h` aynı anahtarları verir ancak sayısal değerler
+  string yerine sayı gelebilir (ör. `code: 200`).
 - `IletiMerkezi.senders` artık dokümante edilen `/get-sender` servisini kullanır ve
   `IletiMerkezi::Response` döndürür (önceden Hash). `IletiMerkezi::Account.senders` kaldırıldı.
 - Varsayılan endpoint `https://api.iletimerkezi.com/v1` oldu (önceden `http`).
 - SSL ve port artık endpoint adresinden belirlenir; `request_overrides[:use_ssl]` portu 443'e zorlamaz.
-- XML isteklerinde değerler escape edilir, `nil` değerler gönderilmez.
+- `nil` bırakılan opsiyonel alanlar isteğe eklenmez.
 
 ### Added
 
@@ -21,7 +24,7 @@
   (paneldeki "Mesaj ticari içerikli mi?" / "İYS listesi" seçimi; varsayılan ticari değil).
 - İYS/izin değerleri İngilizce sembollerle verilir (`:individual`, `:merchant`, `:message`, `:email`,
   `:call`, `:approved`, `:rejected`); API'nin Türkçe değerleri de kabul edilir.
-- JSON yanıtları için `Response#to_h` desteği, yeni durum kodları (422, 458-475).
+- Yeni durum kodları (422, 458-475).
 
 ### Security
 
