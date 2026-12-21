@@ -72,7 +72,7 @@ class SmsTest < Minitest::Test
         IletiMerkezi::Status::CODES[response.code][:message]
       )
 
-      assert_match(/<response>/, response.body)
+      assert response.to_h.key?(:status)
     end
   end
 
@@ -97,7 +97,7 @@ class SmsTest < Minitest::Test
         IletiMerkezi::Status::CODES[response.code][:message]
       )
 
-      assert_match(/<response>/, response.body)
+      assert response.to_h.key?(:status)
     end
   end
 end

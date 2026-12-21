@@ -13,14 +13,14 @@ class IletiMerkeziTest < Minitest::Test
         IletiMerkezi::Status::CODES[response.code][:message]
       )
 
-      assert_match(/<response>/, response.body)
+      assert response.to_h.key?(:status)
     end
   end
 
   def test_cancel
     VCR.use_cassette('cancel') do
       response = IletiMerkezi.cancel(100)
-      assert_match(/<response>/, response.body)
+      assert response.to_h.key?(:status)
     end
   end
 
@@ -40,7 +40,7 @@ class IletiMerkeziTest < Minitest::Test
         IletiMerkezi::Status::CODES[response.code][:message]
       )
 
-      assert_match(/<response>/, response.body)
+      assert response.to_h.key?(:status)
     end
   end
 
@@ -58,7 +58,7 @@ class IletiMerkeziTest < Minitest::Test
         IletiMerkezi::Status::CODES[response.code][:message]
       )
 
-      assert_match(/<response>/, response.body)
+      assert response.to_h.key?(:status)
     end
   end
 end

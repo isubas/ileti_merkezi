@@ -9,7 +9,7 @@ class ReportTest < Minitest::Test
     VCR.use_cassette('report') do
       response = IletiMerkezi::Report.new(1)
                                      .query
-      assert_match(/<response>/, response.body)
+      assert response.to_h.key?(:status)
     end
   end
 end

@@ -2,16 +2,16 @@
 http_interactions:
 - request:
     method: post
-    uri: https://api.iletimerkezi.com/v1/send-sms
+    uri: https://api.iletimerkezi.com/v1/send-sms/json
     body:
       encoding: UTF-8
-      string: "<request><authentication><username>USERNAME</username><password>PASSWORD</password></authentication><order><sender>APITEST</sender><sendDateTime>15/09/2020
-        11:00</sendDateTime><message><text>Test Message</text><receipents><number>PHONE</number></receipents></message></order></request>"
+      string: '{"request":{"authentication":{"username":"USERNAME","password":"PASSWORD"},"order":{"sender":"APITEST","sendDateTime":"15/09/2020
+        11:00","message":{"text":"Test Message","receipents":{"number":"PHONE"}}}}}'
     headers:
       Accept:
-      - xml
+      - application/json
       Content-Type:
-      - text/xml;charset=utf-8
+      - application/json;charset=utf-8
       Accept-Encoding:
       - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
       User-Agent:
@@ -27,9 +27,7 @@ http_interactions:
       Date:
       - Tue, 15 Sep 2020 08:00:08 GMT
       Content-Type:
-      - text/xml; charset=utf-8
-      Content-Length:
-      - '156'
+      - application/json; charset=utf-8
       Connection:
       - keep-alive
       Set-Cookie:
@@ -42,16 +40,6 @@ http_interactions:
       - no-cache
     body:
       encoding: UTF-8
-      string: |
-        <?xml version="1.0" encoding="UTF-8"?>
-        <response>
-          <status>
-            <code>200</code>
-            <message>İşlem başarılı</message>
-          </status>
-          <order>
-            <id>00002</id>
-          </order>
-        </response>
+      string: '{"response":{"status":{"code":"200","message":"İşlem başarılı"},"order":{"id":"00002"}}}'
   recorded_at: Tue, 15 Sep 2020 08:00:08 GMT
 recorded_with: VCR 6.0.0

@@ -4,8 +4,6 @@ module IletiMerkezi
   # Request
   # :reek:TooManyInstanceVariables { max_instance_variables: 6 }
   class Request
-    include XmlBuilder
-
     DEFAULT_OPTIONS = {
       verify_mode: OpenSSL::SSL::VERIFY_PEER,
       read_timeout: 30,
@@ -23,12 +21,15 @@ module IletiMerkezi
     # :reek:Attribute
     attr_writer :uri
 
-    # payload: children of the <request> tag, e.g. { order: { id: 1 } }
-    def initialize(body: nil, payload: {}, path: '', format: :xml)
+    # payload: children of the request object, e.g. { order: { id: 1 } }
+    # format :json posts to the "/json" variant of the path; :xml is only for
+    # callers that bring their own body
+    def initialize(body: nil, payload: {}, path: '', format: :json)
       @config  = IletiMerkezi.configuration
       @payload = payload
       @body    = body
       @format  = format
+      path    += '/json' if format == :json
       @uri     = URI.parse(@config.endpoint.to_s.chomp('/') + path)
     end
 
@@ -43,8 +44,17 @@ module IletiMerkezi
     attr_reader :config, :uri, :payload
 
     def body
-      data = { request: { authentication: Authentication.to_hash }.merge(payload) }
-      @format == :json ? JSON.generate(data) : hash_to_xml(data)
+      JSON.generate(request: { authentication: Authentication.to_hash }.merge(prune(payload)))
+    end
+
+    # optional values left nil are not sent
+    def prune(value)
+      case value
+      when Hash
+        value.compact.map { |key, item| [key, prune(item)] }.to_h
+      when Array then value.map { |item| prune(item) }
+      else value
+      end
     end
 
     # SSL and port follow the endpoint, so http://localhost:3000 style test servers work
