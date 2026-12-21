@@ -7,6 +7,8 @@
 - Tüm istekler artık servislerin JSON adreslerine (`.../json`) POST edilir (eski `info` servisi hariç).
   `response.body` JSON döner; `response.to_h` aynı anahtarları verir ancak sayısal değerler
   string yerine sayı gelebilir (ör. `code: 200`).
+- `IletiMerkezi::Account.info.to_h` artık `userInfo` sarmalı olmadan düz hash döner
+  (`IletiMerkezi.info` sonucu aynıdır).
 - `IletiMerkezi.senders` artık dokümante edilen `/get-sender` servisini kullanır ve
   `IletiMerkezi::Response` döndürür (önceden Hash). `IletiMerkezi::Account.senders` kaldırıldı.
 - Varsayılan endpoint `https://api.iletimerkezi.com/v1` oldu (önceden `http`).
@@ -38,4 +40,5 @@
 
 ### Changed
 
+- `ox` bağımlılığı kaldırıldı; gem'in artık çalışma zamanı bağımlılığı yok.
 - Ruby 2.4 - 4.0 arası test edilir; `Gemfile.lock` depodan çıkarıldı, bağımlılıklar güncellendi.

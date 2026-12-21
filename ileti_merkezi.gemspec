@@ -21,5 +21,4 @@ Gem::Specification.new do |spec|
   spec.files = Dir['lib/**/*', 'CHANGELOG.md', 'LICENSE.txt', 'README.md']
   spec.require_paths = ['lib']
   spec.required_ruby_version = '>= 2.4'
-  spec.add_dependency 'ox', '~> 2.10'
 end

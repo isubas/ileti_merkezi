@@ -28,6 +28,8 @@ class IletiMerkeziTest < Minitest::Test
     VCR.use_cassette('account_info') do
       info = IletiMerkezi.info
       assert_equal info.fetch(:name_surname), 'Name'
+      assert_nil info.fetch(:email)
+      assert_equal 16, info.size
     end
   end
 
