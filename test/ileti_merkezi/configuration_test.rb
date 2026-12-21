@@ -27,6 +27,14 @@ class ConfigurationTest < Minitest::Test
     assert_equal(config.auth_method, :auth_token)
   end
 
+  def test_inspect_hides_credentials
+    config = IletiMerkezi::Configuration.new
+    config.password = 's3cret-pass'
+    config.secret_key = 's3cret-key'
+
+    refute_match(/s3cret/, config.inspect)
+  end
+
   def test_hmac
     config = IletiMerkezi::Configuration.new
     config.public_key = 'public_key'

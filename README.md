@@ -1,12 +1,13 @@
 [![Maintainability](https://api.codeclimate.com/v1/badges/b427c95759e1dca1e3dc/maintainability)](https://codeclimate.com/github/isubas/ileti_merkezi/maintainability)
-[![Codacy Badge](https://api.codacy.com/project/badge/Coverage/cecce51ce4d94f3ca1dcc1e99bdcbce6)](https://www.codacy.com/app/isubas/ileti_merkezi?utm_source=github.com&amp;utm_medium=referral&amp;utm_content=isubas/ileti_merkezi&amp;utm_campaign=Badge_Coverage)
-[![Codacy Badge](https://api.codacy.com/project/badge/Grade/cecce51ce4d94f3ca1dcc1e99bdcbce6)](https://www.codacy.com/app/isubas/ileti_merkezi?utm_source=github.com&amp;utm_medium=referral&amp;utm_content=isubas/ileti_merkezi&amp;utm_campaign=Badge_Grade)
-[![](https://github.com/isubas/ileti_merkezi/workflows/test/badge.svg)](https://github.com/isubas/ileti_merkezi/actions)
-[![Known Vulnerabilities](https://snyk.io/test/github/isubas/ileti_merkezi/badge.svg?targetFile=Gemfile.lock)](https://snyk.io/test/github/isubas/ileti_merkezi?targetFile=Gemfile.lock)
+[![Test](https://github.com/isubas/ileti_merkezi/actions/workflows/test.yml/badge.svg)](https://github.com/isubas/ileti_merkezi/actions/workflows/test.yml)
 
 # IletiMerkezi
 iletimerkezi.com API'lerini kullanarak toplu sms gönderme ve raporlama
 işlemlerini yapabilmek için hazırlanan Ruby istemcisidir.
+
+- API dokümanı: https://www.toplusmsapi.com
+- Desteklenen Ruby sürümleri: 2.4 - 4.0
+- Sürüm notları: [CHANGELOG.md](CHANGELOG.md) (1.x'ten geçiş için 2.0.0 notlarına bakınız)
 
 ## Kurulum
 
@@ -36,16 +37,19 @@ token tabanlı yapmak istiyorsanız public_key ve secret_key bilgilerini doldurm
 
 Bu dört alanda doldurulmuş ise sistem token tabanlı doğrulama yapacaktır.
 
-public ve secret key bilgilerini https://www.iletimerkezi.com/user/preferences adresinden oluşturabilirsiniz.
+public ve secret key bilgilerini iletimerkezi panelinde Ayarlar bölümünden oluşturabilirsiniz.
+Ayrıca https://panel.iletimerkezi.com/settings/security/access sayfasından "API kullanımına izin ver" seçeneği açık olmalıdır.
 
 ```ruby
 IletiMerkezi.configure do |config|
-  # Default: http://api.iletimerkezi.com/v1'
-  config.endpoint          = 'http://api.iletimerkezi.com/v1'
+  # Default: https://api.iletimerkezi.com/v1
+  # Test ortamında kendi sunucunuzu verebilirsiniz: 'http://localhost:3000/v1'
+  # (config.endpoint ile aynıdır)
+  config.api_url           = 'https://api.iletimerkezi.com/v1'
   config.sender            = 'FOO'
   # opsiyonel
   config.request_overrides = {
-    use_ssl: true, # default false
+    use_ssl: true, # default: api_url https ise true
     verify_mode: OpenSSL::SSL::VERIFY_PEER,
     read_timeout: 30, # default 30
     open_timeout: 30 # default 30
@@ -64,7 +68,7 @@ Veya
 - Ortam değişkeleri ile yapılandırabilirsiniz. bknz: .env
 
 ```ruby
-IM_ENDPOINT = 'http://api.iletimerkezi.com/v1' # Default: http://api.iletimerkezi.com/v1
+IM_API_URL = 'https://api.iletimerkezi.com/v1' # veya IM_ENDPOINT, Default: https://api.iletimerkezi.com/v1
 # Kimlik Doğrulama: username ve password
 IM_USERNAME = 'username'
 IM_PASSWORD = 'password'
@@ -84,6 +88,7 @@ IM_SENDER = 'SENDER'
   args = {
     send_datetime: '15/01/2017 12:00', # Opsiyonel
     sender: 'TEST', # Opsiyonel
+    iys: :individual, # Opsiyonel: :individual (BIREYSEL) veya :merchant (TACIR). Sadece ticari iletilerde verilir, verilmezse İYS sorgusu yapılmaz
     phones: ['0555 555 00 01', '0555 555 00 02'],
     text: 'Test Mesajı'
   }
@@ -256,18 +261,56 @@ IM_SENDER = 'SENDER'
 
 ### Hesap Bilgileri
 
-**Not:** Kullanıcı adı ve paralo bilgilerinin yapılandırmada doldurulmuş olması gerekmektedir.
+**Not:** Eski (dokümante edilmeyen) servisi kullanır: kullanıcı adı ve parola gerekir, `api_url` ayarını dikkate almaz.
 
 ```ruby
   IletiMerkezi.info
 ```
 
-### Hesabınıza Tanımlı Başlık Bilgileri
+### Diğer API İşlemleri
 
-**Not:** Kullanıcı adı ve paralo bilgilerinin yapılandırmada doldurulmuş olması gerekmektedir.
+Aşağıdaki metodların tamamı `IletiMerkezi::Response` döndürür (`response.to_h` ile hash'e çevrilir).
+Parametre detayları için: https://www.toplusmsapi.com
 
 ```ruby
-  IletiMerkezi.senders
+  # SMS
+  IletiMerkezi.senders                                   # onaylı başlıklar
+  IletiMerkezi.reports('2024-09-01', '2024-09-27', page: 1) # sipariş özetleri
+  IletiMerkezi.inbox(page: 1, row_count: 30, filter: { start: '2026-08-01 00:00:00', end: '2026-08-17 23:59:59' })
+
+  # Numara engelleme
+  IletiMerkezi.blacklist(page: 1, row_count: 1000)
+  IletiMerkezi.blacklist_add('+90505xxxxxxx')
+  IletiMerkezi.blacklist_delete('+90505xxxxxxx')
+
+  # Rehber - gruplar
+  IletiMerkezi.groups
+  IletiMerkezi.group(5)
+  IletiMerkezi.group_add('Grup', parent: nil)
+  IletiMerkezi.group_edit(5, name: 'Yeni Ad')
+  IletiMerkezi.group_delete(5)
+  IletiMerkezi.group_contacts(5, page: 1, row_count: 1000)
+
+  # Rehber - kişiler
+  IletiMerkezi.contact(9)
+  IletiMerkezi.contact_add(
+    name: 'Ad', surname: 'Soyad', email: 'a@b.c', gsm: '+90505xxxxxxx',
+    custom_fields: { custom_field: [{ id: 1, value: 'x' }] },
+    groups: { id: [7, 12] }
+  )
+  IletiMerkezi.contact_edit(9, name: 'Yeni Ad')
+  IletiMerkezi.contact_delete(9)
+  IletiMerkezi.contacts_search('ara', page: 1, row_count: 1000)
+
+  # İzin (İYS)
+  # Değerler: recipient_type :individual | :merchant, type :message | :email | :call,
+  #           status :approved | :rejected (API'nin Türkçe değerleri de olduğu gibi kabul edilir)
+  IletiMerkezi.consent_add(696422, [{
+    recipient: '+90505xxxxxxx', recipient_type: :individual, source: 'HS_WEB',
+    status: :approved, type: :message, consent_date: '2026-01-07 23:50:00'
+  }])
+  IletiMerkezi.consent(696422, '+90505xxxxxxx', type: :message, recipient_type: :individual)
+  IletiMerkezi.consent_live(696422, ['+90505xxxxxxx'], type: :message, recipient_type: :individual)
 ```
 
 ## Contributing

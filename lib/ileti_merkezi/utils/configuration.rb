@@ -15,15 +15,18 @@ module IletiMerkezi
                   :secret_key,
                   :request_overrides
 
-    ENDPOINT = 'http://api.iletimerkezi.com/v1'
+    alias api_url endpoint
+    alias api_url= endpoint=
+
+    ENDPOINT = 'https://api.iletimerkezi.com/v1'
     SENDER   = 'APITEST'
 
     def initialize # rubocop:disable Lint/MissingSuper
-      @endpoint          = ENV['IM_ENDPOINT'] || ENDPOINT
-      @username          = ENV['IM_USERNAME']
-      @password          = ENV['IM_PASSWORD']
-      @public_key        = ENV['IM_PUBLIC_KEY']
-      @secret_key        = ENV['IM_SECRET_KEY']
+      @endpoint          = ENV['IM_API_URL'] || ENV['IM_ENDPOINT'] || ENDPOINT
+      @username          = ENV.fetch('IM_USERNAME', nil)
+      @password          = ENV.fetch('IM_PASSWORD', nil)
+      @public_key        = ENV.fetch('IM_PUBLIC_KEY', nil)
+      @secret_key        = ENV.fetch('IM_SECRET_KEY', nil)
       @sender            = ENV['IM_SENDER'] || SENDER
       @request_overrides = {}
     end
@@ -44,12 +47,17 @@ module IletiMerkezi
       )
     end
 
+    # keep credentials out of logs and error reports
+    def inspect
+      "#<#{self.class.name} endpoint=#{endpoint.inspect} sender=#{sender.inspect}>"
+    end
+
     # set default config
     def default_config
-      self.username   = ENV['IM_USERNAME']
-      self.password   = ENV['IM_PASSWORD']
-      self.public_key = ENV['IM_PUBLIC_KEY']
-      self.secret_key = ENV['IM_SECRET_KEY']
+      self.username   = ENV.fetch('IM_USERNAME', nil)
+      self.password   = ENV.fetch('IM_PASSWORD', nil)
+      self.public_key = ENV.fetch('IM_PUBLIC_KEY', nil)
+      self.secret_key = ENV.fetch('IM_SECRET_KEY', nil)
       true
     end
 

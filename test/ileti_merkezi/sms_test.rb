@@ -41,6 +41,10 @@ class SmsTest < Minitest::Test
     assert_equal sms.send_datetime, datetime
   end
 
+  def test_invalid_iys_list
+    assert_raises(ArgumentError) { IletiMerkezi::Sms.new(iys: true, phones: ['1'], text: 'a').send }
+  end
+
   def test_single_message_send
     sms = IletiMerkezi::Sms.new(
       text: 'Test Message',

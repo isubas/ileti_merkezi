@@ -8,8 +8,7 @@ module IletiMerkezi
     module_function
 
     def query
-      request = Request.new(path: PATH)
-      request.call
+      Request.new(path: PATH).call
     end
   end
 end

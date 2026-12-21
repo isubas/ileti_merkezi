@@ -16,13 +16,10 @@ Gem::Specification.new do |spec|
   '
   spec.homepage      = 'https://github.com/isubas/ileti_merkezi'
   spec.license       = 'MIT'
+  spec.metadata['rubygems_mfa_required'] = 'true'
 
   spec.files = Dir['lib/**/*', 'CHANGELOG.md', 'LICENSE.txt', 'README.md']
   spec.require_paths = ['lib']
   spec.required_ruby_version = '>= 2.4'
-  spec.add_development_dependency 'bundler', '~> 1.16'
-  spec.add_development_dependency 'minitest', '~> 5.8'
-  spec.add_development_dependency 'rake', '~> 13.0'
-
   spec.add_dependency 'ox', '~> 2.10'
 end

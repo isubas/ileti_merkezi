@@ -3,8 +3,6 @@
 module IletiMerkezi
   # Cancel
   class Cancel
-    include XmlBuilder
-
     PATH = '/cancel-order'
 
     attr_reader :order_id
@@ -14,11 +12,7 @@ module IletiMerkezi
     end
 
     def confirm
-      request = Request.new(
-        path: PATH,
-        payload: hash_to_xml(id: order_id)
-      )
-      request.call
+      Request.new(path: PATH, payload: { order: { id: order_id } }).call
     end
   end
 end

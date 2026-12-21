@@ -1,0 +1,37 @@
+# Changelog
+
+## 2.0.0 - 2026-12-21
+
+### Breaking
+
+- `IletiMerkezi.senders` artık dokümante edilen `/get-sender` servisini kullanır ve
+  `IletiMerkezi::Response` döndürür (önceden Hash). `IletiMerkezi::Account.senders` kaldırıldı.
+- Varsayılan endpoint `https://api.iletimerkezi.com/v1` oldu (önceden `http`).
+- SSL ve port artık endpoint adresinden belirlenir; `request_overrides[:use_ssl]` portu 443'e zorlamaz.
+- XML isteklerinde değerler escape edilir, `nil` değerler gönderilmez.
+
+### Added
+
+- `config.api_url` / `IM_API_URL` (`endpoint` / `IM_ENDPOINT` ile aynı); test sunucuları için
+  `http://host:port/...` ve özel portlu `https` adresleri çalışır.
+- Yeni servisler: `reports`, `inbox`, `blacklist`, `blacklist_add`, `blacklist_delete`, `groups`,
+  `group`, `group_add`, `group_edit`, `group_delete`, `group_contacts`, `contact`, `contact_add`,
+  `contact_edit`, `contact_delete`, `contacts_search`, `consent_add`, `consent`, `consent_live`.
+- SMS gönderiminde `iys: :individual` / `iys: :merchant` parametresi (ticari iletiler için İYS sorgusu).
+- İYS/izin değerleri İngilizce sembollerle verilir (`:individual`, `:merchant`, `:message`, `:email`,
+  `:call`, `:approved`, `:rejected`); API'nin Türkçe değerleri de kabul edilir.
+- JSON yanıtları için `Response#to_h` desteği, yeni durum kodları (422, 458-475).
+
+### Security
+
+- Tüm istekler varsayılan olarak HTTPS üzerinden gider (eski hesap bilgisi servisi dahil).
+- `Configuration#inspect` parola ve gizli anahtarı göstermez.
+- Gem yayını için RubyGems MFA zorunlu, CI izinleri salt okunur.
+
+### Fixed
+
+- Rapor isteğinde `row_count` yerine API'nin beklediği `rowCount` gönderilir.
+
+### Changed
+
+- Ruby 2.4 - 4.0 arası test edilir; `Gemfile.lock` depodan çıkarıldı, bağımlılıklar güncellendi.

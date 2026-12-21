@@ -7,33 +7,33 @@ module IletiMerkezi
     include XmlBuilder
 
     DEFAULT_OPTIONS = {
-      use_ssl: false,
       verify_mode: OpenSSL::SSL::VERIFY_PEER,
       read_timeout: 30,
       open_timeout: 30
     }.freeze
 
-    DEFAULT_HEADERS = {
-      'accept' => 'xml',
-      'content-type' => 'text/xml;charset=utf-8'
+    HEADERS = {
+      xml: { 'accept' => 'xml', 'content-type' => 'text/xml;charset=utf-8' },
+      json: { 'accept' => 'application/json', 'content-type' => 'application/json;charset=utf-8' }
     }.freeze
 
     private_constant :DEFAULT_OPTIONS
-    private_constant :DEFAULT_HEADERS
+    private_constant :HEADERS
 
     # :reek:Attribute
     attr_writer :uri
 
-    def initialize(body: nil, payload: '', path: '')
+    # payload: children of the <request> tag, e.g. { order: { id: 1 } }
+    def initialize(body: nil, payload: {}, path: '', format: :xml)
       @config  = IletiMerkezi.configuration
       @payload = payload
-      @path    = path
       @body    = body
-      @uri     = URI.parse(@config.endpoint + @path)
+      @format  = format
+      @uri     = URI.parse(@config.endpoint.to_s.chomp('/') + path)
     end
 
     def call
-      req      = Net::HTTP::Post.new(@uri.request_uri, DEFAULT_HEADERS)
+      req      = Net::HTTP::Post.new(@uri.request_uri, HEADERS.fetch(@format))
       req.body = @body || body
       Response.new http.request(req)
     end
@@ -43,20 +43,15 @@ module IletiMerkezi
     attr_reader :config, :uri, :payload
 
     def body
-      hash_to_xml(
-        request: {
-          authentication: Authentication.to_hash,
-          order: payload
-        }
-      )
+      data = { request: { authentication: Authentication.to_hash }.merge(payload) }
+      @format == :json ? JSON.generate(data) : hash_to_xml(data)
     end
 
+    # SSL and port follow the endpoint, so http://localhost:3000 style test servers work
     def http
-      options = DEFAULT_OPTIONS.merge(config.request_overrides)
-      http    = Net::HTTP.new(
-        uri.hostname, (options[:use_ssl] ? 443 : @uri.port)
-      )
-      http_configure(http, options)
+      options = DEFAULT_OPTIONS.merge(use_ssl: uri.scheme == 'https')
+                               .merge(config.request_overrides)
+      http_configure(Net::HTTP.new(uri.hostname, uri.port), options)
     end
 
     def http_configure(http, options)

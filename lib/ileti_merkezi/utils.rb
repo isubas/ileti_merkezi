@@ -5,4 +5,4 @@
   authentication
   configuration
   request
-].each { |file| require_relative "./utils/#{file}" }
+].each { |file| require_relative "utils/#{file}" }

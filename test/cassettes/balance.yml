@@ -2,7 +2,7 @@
 http_interactions:
 - request:
     method: post
-    uri: http://api.iletimerkezi.com/v1/get-balance
+    uri: https://api.iletimerkezi.com/v1/get-balance
     body:
       encoding: UTF-8
       string: "<request><authentication><username>USERNAME</username><password>PASSWORD</password></authentication><order></order></request>"

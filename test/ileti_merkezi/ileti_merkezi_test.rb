@@ -61,11 +61,4 @@ class IletiMerkeziTest < Minitest::Test
       assert_match(/<response>/, response.body)
     end
   end
-
-  def test_senders
-    VCR.use_cassette('account_senders') do
-      senders = IletiMerkezi.senders
-      assert_equal senders.fetch(:headerInfo), ['BAR', 'FOO']
-    end
-  end
 end
