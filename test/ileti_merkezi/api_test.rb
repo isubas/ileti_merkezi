@@ -30,7 +30,8 @@ class ApiTest < Minitest::Test
      '<search><key>foo</key><page>1</page><rowCount>1000</rowCount></search>'],
     [:cancel, [3], '/cancel-order', '<order><id>3</id></order>'],
     [:report, [3], '/get-report', '<order><id>3</id><page>1</page><rowCount>1000</rowCount></order>'],
-    [:send, [{ sender: 'S', send_datetime: 'D', phones: ['1'], text: 'a<b', iys: :merchant }],
+    [:send, [{ sender: 'S', send_datetime: 'D', phones: ['1'], text: 'a<b', commercial: true,
+               iys_list: :merchant }],
      '/send-sms',
      '<order><sender>S</sender><sendDateTime>D</sendDateTime><iys>1</iys><iysList>TACIR</iysList>' \
      '<message><text>a&lt;b</text><receipents><number>1</number></receipents></message></order>']

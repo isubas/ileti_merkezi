@@ -17,7 +17,8 @@
 - Yeni servisler: `reports`, `inbox`, `blacklist`, `blacklist_add`, `blacklist_delete`, `groups`,
   `group`, `group_add`, `group_edit`, `group_delete`, `group_contacts`, `contact`, `contact_add`,
   `contact_edit`, `contact_delete`, `contacts_search`, `consent_add`, `consent`, `consent_live`.
-- SMS gönderiminde `iys: :individual` / `iys: :merchant` parametresi (ticari iletiler için İYS sorgusu).
+- SMS gönderiminde `commercial: true` ve `iys_list: :individual | :merchant` parametreleri
+  (paneldeki "Mesaj ticari içerikli mi?" / "İYS listesi" seçimi; varsayılan ticari değil).
 - İYS/izin değerleri İngilizce sembollerle verilir (`:individual`, `:merchant`, `:message`, `:email`,
   `:call`, `:approved`, `:rejected`); API'nin Türkçe değerleri de kabul edilir.
 - JSON yanıtları için `Response#to_h` desteği, yeni durum kodları (422, 458-475).

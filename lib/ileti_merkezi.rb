@@ -121,7 +121,7 @@ module IletiMerkezi
   # args1 = {
   #   send_datetime: '15/01/2017 12:00' # Opsiyonel
   #   sender: 'TEST' # Opsiyonel
-  #   iys: :individual # Opsiyonel (:individual veya :merchant), ticari iletiler icin IYS sorgusu
+  #   commercial: true, iys_list: :individual # Opsiyonel, ticari iletiler icin IYS sorgusu
   #   phones: ['0555 555 00 01', '0555 555 00 02']
   #   text: 'Test Message'
   # }

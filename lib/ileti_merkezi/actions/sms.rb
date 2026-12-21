@@ -3,7 +3,7 @@
 module IletiMerkezi
   # Sms
   class Sms
-    attr_reader :messages, :sender, :send_datetime, :iys
+    attr_reader :messages, :sender, :send_datetime, :commercial, :iys_list
 
     PATH = '/send-sms'
     IYS_LISTS = %w[BIREYSEL TACIR].freeze
@@ -12,9 +12,10 @@ module IletiMerkezi
       @messages      = build_messages(params)
       @send_datetime = params.fetch(:send_datetime, Time.now.strftime('%d/%m/%Y %H:%M'))
       @sender        = params.fetch(:sender, IletiMerkezi.configuration.sender)
-      # iys: :individual or :merchant queries recipients on that IYS list (commercial messages),
-      # nil/false sends without an IYS query
-      @iys           = params[:iys]
+      # Same as the panel: is the message commercial? If so recipients are checked
+      # on the chosen IYS list (:individual or :merchant).
+      @commercial    = params.fetch(:commercial, false)
+      @iys_list      = params.fetch(:iys_list, :individual)
     end
 
     def send
@@ -25,19 +26,19 @@ module IletiMerkezi
       {
         sender: sender,
         sendDateTime: send_datetime,
-        iys: iys ? 1 : 0,
-        iysList: iys_list,
+        iys: commercial ? 1 : 0,
+        iysList: commercial ? api_iys_list : nil,
         message: messages.map(&:to_h)
       }
     end
 
     private
 
-    def iys_list
-      return unless iys
+    def api_iys_list
+      list = Api.term(iys_list)
+      return list if IYS_LISTS.include?(list)
 
-      list = Api.term(iys)
-      IYS_LISTS.include?(list) ? list : raise(ArgumentError, 'iys must be :individual or :merchant')
+      raise ArgumentError, 'iys_list must be :individual or :merchant'
     end
 
     def build_messages(params)
