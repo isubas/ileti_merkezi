@@ -35,18 +35,28 @@ module IletiMerkezi
 
     private
 
-    XML_ENTITIES = {
-      '&lt;' => '<', '&gt;' => '>', '&quot;' => '"', '&apos;' => "'", '&amp;' => '&'
-    }.freeze
+    XML_ENTITIES = { 'lt' => '<', 'gt' => '>', 'quot' => '"', 'apos' => "'", 'amp' => '&' }.freeze
     private_constant :XML_ENTITIES
 
-    # shortcut: only reads leaf tags of a flat document, which is all the legacy
-    # account info service returns; use a real xml parser if nested data is needed
+    # shortcut: reads only the flat <userInfo> document of the legacy account info
+    # service (anything else, e.g. an html error page, gives {}); use a real xml
+    # parser if another xml service is ever needed
     def flat_xml(text)
-      text.scan(%r{<(\w+)>([^<]*)</\1>}).map do |tag, value|
-        value = value.gsub(/&(?:lt|gt|quot|apos|amp);/, XML_ENTITIES)
-        [tag.to_sym, (value unless value.empty?)]
+      content = text[%r{<userInfo>(.*)</userInfo>}m, 1].to_s
+      content.scan(%r{<(\w+)\s*/>|<(\w+)>([^<]*)</\2>}).map do |empty_tag, tag, value|
+        [(empty_tag || tag).to_sym, xml_text(value)]
       end.to_h
+    end
+
+    def xml_text(value)
+      return if value.to_s.empty?
+
+      value.gsub(/&(?:#(\d+)|#x(\h+)|(lt|gt|quot|apos|amp));/) do
+        decimal, hex, name = Regexp.last_match.captures
+        next XML_ENTITIES[name] if name
+
+        [decimal ? decimal.to_i : hex.hex].pack('U')
+      end
     end
   end
 end
