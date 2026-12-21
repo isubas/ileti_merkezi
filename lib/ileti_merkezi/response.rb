@@ -43,8 +43,9 @@ module IletiMerkezi
     # parser if another xml service is ever needed
     def flat_xml(text)
       content = text[%r{<userInfo>(.*)</userInfo>}m, 1].to_s
-      content.scan(%r{<(\w+)\s*/>|<(\w+)>([^<]*)</\2>}).map do |empty_tag, tag, value|
-        [(empty_tag || tag).to_sym, xml_text(value)]
+      fields = %r{<(\w+)\s*/>|<(\w+)>(?:<!\[CDATA\[(.*?)\]\]>|([^<]*))</\2>}m
+      content.scan(fields).map do |empty_tag, tag, cdata, value|
+        [(empty_tag || tag).to_sym, cdata || xml_text(value)]
       end.to_h
     end
 
