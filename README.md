@@ -88,7 +88,10 @@ IM_SENDER = 'SENDER'
   args = {
     send_datetime: '15/01/2017 12:00', # Opsiyonel
     sender: 'TEST', # Opsiyonel
-    iys: :individual, # Opsiyonel: :individual (BIREYSEL) veya :merchant (TACIR). Sadece ticari iletilerde verilir, verilmezse İYS sorgusu yapılmaz
+    # Opsiyonel. Mesaj ticari içerikli mi? true ise izinler İYS'den sorgulanır (default: false)
+    commercial: true,
+    # Opsiyonel. İYS listesi: :individual (Bireysel, default) veya :merchant (Tacir)
+    iys_list: :individual,
     phones: ['0555 555 00 01', '0555 555 00 02'],
     text: 'Test Mesajı'
   }

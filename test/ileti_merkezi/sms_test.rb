@@ -41,8 +41,22 @@ class SmsTest < Minitest::Test
     assert_equal sms.send_datetime, datetime
   end
 
+  def test_non_commercial_by_default
+    order = @sms.order
+
+    assert_equal 0, order[:iys]
+    assert_nil order[:iysList]
+  end
+
+  def test_commercial_defaults_to_individual_list
+    order = IletiMerkezi::Sms.new(commercial: true, phones: ['1'], text: 'a').order
+
+    assert_equal 1, order[:iys]
+    assert_equal 'BIREYSEL', order[:iysList]
+  end
+
   def test_invalid_iys_list
-    assert_raises(ArgumentError) { IletiMerkezi::Sms.new(iys: true, phones: ['1'], text: 'a').send }
+    assert_raises(ArgumentError) { IletiMerkezi::Sms.new(commercial: true, iys_list: :foo, phones: ['1'], text: 'a').order }
   end
 
   def test_single_message_send
