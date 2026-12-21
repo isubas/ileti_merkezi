@@ -2,7 +2,6 @@
 
 require 'json'
 require 'net/http'
-require 'ox'
 
 files = %w[
   version
@@ -93,8 +92,7 @@ module IletiMerkezi
   #
   # @api public
   def info
-    response = Account.info
-    response.to_h.fetch(:userInfo, {})
+    Account.info.to_h
   end
 
   # Get Sms order report
