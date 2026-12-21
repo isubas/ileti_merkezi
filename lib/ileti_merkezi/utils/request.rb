@@ -51,7 +51,7 @@ module IletiMerkezi
     def prune(value)
       case value
       when Hash
-        value.compact.map { |key, item| [key, prune(item)] }.to_h
+        value.compact.transform_values { |item| prune(item) }
       when Array then value.map { |item| prune(item) }
       else value
       end
